@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hallucination_backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - model_cache:/app/cache
+    environment:
+      - TRANSFORMERS_CACHE=/app/cache
+      - HF_HOME=/app/cache
+      - TORCH_HOME=/app/cache
+      - DEBUG=False
+      # - WIKIPEDIA_ENABLED=True
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Since the browser hits the API directly, we need to bind the public URL at build-time. 
+        # Using localhost defaults for development. For production, pass VITE_API_URL in CI/CD.
+        - VITE_API_URL=http://localhost:8000
+    container_name: hallucination_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  model_cache:
+    name: model_cache_volume

@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.env
+
+# Model caches
+cache/
+.cache/
+models/
+
+# Node
+node_modules/
+dist/
+build/
+.npm/
+
+# Git
+.git/
+.gitignore
+
+# Environment
+venv/
+env/
+.venv/
